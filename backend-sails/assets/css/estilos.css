@@ -1,0 +1,449 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --fondo: #050507;
+  --sidebar: #09090d;
+  --panel: #0e0e14;
+  --panel-hover: #14141d;
+  --borde: rgba(255, 255, 255, 0.08);
+  --borde-rojo: rgba(225, 29, 56, 0.35);
+  --rojo: #b91c2c;
+  --rojo-claro: #ff2a46;
+  --texto: #f4f4f6;
+  --texto-suave: #9ca3af;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--fondo) !important;
+  color: var(--texto) !important;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Estructura lateral ligera + contenido principal */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.duki-sidebar {
+  width: 235px;
+  min-width: 235px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--borde);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.duki-brand {
+  text-decoration: none;
+  display: block;
+  padding: 4px 8px;
+}
+
+.duki-brand-name {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--rojo-claro);
+  line-height: 1.1;
+}
+
+.duki-brand-sub {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  color: var(--texto-suave);
+  margin-top: 4px;
+}
+
+.sidebar-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: #6b7280;
+  text-transform: uppercase;
+  margin: 26px 0 10px 10px;
+}
+
+.duki-nav-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.duki-nav-col a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 9px 12px;
+  border-radius: 8px;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.duki-nav-col a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.duki-nav-col a.active {
+  color: #ffffff;
+  background: rgba(255, 42, 70, 0.14);
+  border: 1px solid rgba(255, 42, 70, 0.28);
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--borde);
+  padding-top: 14px;
+  font-size: 0.72rem;
+  color: var(--texto-suave);
+  line-height: 1.5;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cinta superior sutil */
+.duki-ticker {
+  background: rgba(185, 28, 44, 0.16);
+  border-bottom: 1px solid var(--borde-rojo);
+  color: #fecdd3;
+  padding: 6px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  display: flex;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+}
+
+.duki-ticker-track {
+  display: inline-flex;
+  width: max-content;
+  animation: ticker 28s linear infinite;
+}
+
+.duki-ticker-track span {
+  padding-right: 36px;
+}
+
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Tarjetas de módulos más suaves y limpias */
+.mod-card {
+  display: block;
+  text-decoration: none;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 18px;
+  height: 100%;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.mod-card:hover {
+  transform: translateY(-2px);
+  background: var(--panel-hover);
+  border-color: var(--borde-rojo);
+}
+
+.mod-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  color: var(--rojo-claro);
+  text-transform: uppercase;
+}
+
+.mod-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #ffffff;
+  margin: 6px 0 6px 0;
+}
+
+.mod-desc {
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* KPIs y paneles */
+.kpi-box {
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.kpi-num {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-top: 6px;
+  letter-spacing: -0.3px;
+}
+
+.panel-dark {
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.panel-heading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 4px 0 0 0;
+}
+
+/* Barras de gráficos más delgadas y aireadas */
+.barra-item {
+  margin-bottom: 14px;
+}
+
+.barra-item:last-child {
+  margin-bottom: 0;
+}
+
+.barra-cabecera {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #e5e7eb;
+  margin-bottom: 6px;
+}
+
+.barra-pista {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.barra-relleno {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--rojo), var(--rojo-claro));
+  transition: width 0.35s ease;
+}
+
+.barra-relleno-alt {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7f1d1d, #dc2626);
+  transition: width 0.35s ease;
+}
+
+/* Controles y tablas para las vistas CRUD */
+.btn-red {
+  background: var(--rojo);
+  border: 1px solid rgba(255, 42, 70, 0.45);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.82rem;
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+
+.btn-red:hover {
+  background: var(--rojo-claro);
+  color: #ffffff;
+}
+
+.form-control,
+.form-select {
+  background-color: #13131b !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  font-size: 0.85rem !important;
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #e5e7eb;
+  --bs-table-border-color: rgba(255, 255, 255, 0.07);
+  font-size: 0.84rem;
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+  }
+  .duki-sidebar {
+    width: 100%;
+    min-width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--borde);
+    padding: 16px;
+  }
+}
+
+/* Íconos del menú y tarjetas */
+.duki-nav-col a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.duki-nav-col a i {
+  font-size: 0.95rem;
+  color: var(--rojo-claro);
+  opacity: 0.9;
+}
+
+.mod-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mod-icon {
+  font-size: 1.2rem;
+  color: var(--rojo-claro);
+}
+
+.panel-heading i {
+  color: var(--rojo-claro);
+  margin-right: 6px;
+}
+.duki-saludo-box {
+  background: rgba(255, 42, 70, 0.08);
+  border: 1px solid rgba(255, 42, 70, 0.32);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.duki-saludo-tag {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ff4d64;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.duki-saludo-nombre {
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.duki-saludo-rol {
+  color: #9e9ea8;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  margin-top: 1px;
+}
+.duki-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 24px;
+  background: #09090d;
+  border-bottom: 1px solid rgba(255, 42, 70, 0.25);
+}
+
+.duki-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.duki-topbar-badge {
+  background: rgba(255, 42, 70, 0.14);
+  border: 1px solid rgba(255, 42, 70, 0.4);
+  color: #ff4d64;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.duki-topbar-nombre {
+  color: #ffffff;
+  font-size: 0.80rem;
+  font-weight: 600;
+}
+
+.duki-topbar-rol {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #b5b5c2;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+.duki-user-big {
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 10px;
+  word-break: break-word;
+}
+.duki-user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 42, 70, 0.14), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 42, 70, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.duki-user-icon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 42, 70, 0.2);
+  border: 1px solid rgba(255, 42, 70, 0.45);
+  color: #ff4d64;
+  font-size: 1.15rem;
+}
+
+
+
+.duki-btn-logout {
+  border-radius: 10px;
+  font-weight: 600;
+}

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Productos · DUKI Ameri World Tour</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="duki-sidebar">
+      <div>
+        <a href="index.html" class="duki-brand">
+          <div class="duki-brand-name">DUKI</div>
+          <span class="duki-brand-sub">Ameri World Tour</span>
+        </a>
+        <div class="sidebar-label">Navegación</div>
+        <nav class="duki-nav-col">
+          <a href="index.html"><i class="bi bi-house-door"></i> Inicio</a>
+          <a href="categorias.html"><i class="bi bi-tags"></i> Categorías</a>
+          <a href="productos.html" class="active"><i class="bi bi-bag-check"></i> Productos</a>
+          <a href="clientes.html"><i class="bi bi-people"></i> Clientes</a>
+          <a href="pedidos.html"><i class="bi bi-receipt"></i> Pedidos</a>
+          <a href="dashboard.html"><i class="bi bi-bar-chart-line"></i> Dashboard</a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div><i class="bi bi-hdd-network"></i> Sails.js · Express.js · MySQL</div>
+        <div><i class="bi bi-activity"></i> Módulo Productos</div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <div class="duki-ticker">
+        <div class="duki-ticker-track">
+          <span>Ameri World Tour · Ropa y Merch Oficial</span>
+          <span>Alertas de Stock Bajo · Búsqueda en Vivo</span>
+          <span>Ameri World Tour · Ropa y Merch Oficial</span>
+          <span>Alertas de Stock Bajo · Búsqueda en Vivo</span>
+        </div>
+      </div>
+
+      <main class="container-fluid p-4">
+        <div class="row g-4">
+          <div class="col-12 col-lg-4">
+            <div class="panel-dark">
+              <div class="mod-tag"><i class="bi bi-bag-plus"></i> Formulario</div>
+              <h1 class="panel-heading mb-3" id="tituloProd">Nuevo producto</h1>
+              <div id="alertaProd" class="mb-3"></div>
+
+              <form id="formProducto">
+                <input type="hidden" id="prodId" />
+                <div class="mb-3">
+                  <label class="form-label small text-secondary">Categoría</label>
+                  <select id="prodCategoria" class="form-select" required></select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small text-secondary">Nombre de prenda / merch</label>
+                  <input type="text" id="prodNombre" class="form-control" placeholder="Ej. Polo Ameri Tour Negro" required />
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-4">
+                    <label class="form-label small text-secondary">Talla</label>
+                    <select id="prodTalla" class="form-select">
+                      <option value="S">S</option>
+                      <option value="M" selected>M</option>
+                      <option value="L">L</option>
+                      <option value="XL">XL</option>
+                      <option value="U">Única</option>
+                    </select>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small text-secondary">Precio (S/)</label>
+                    <input type="number" step="0.10" min="0.10" id="prodPrecio" class="form-control" required />
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small text-secondary">Stock</label>
+                    <input type="number" min="0" id="prodStock" class="form-control" required />
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-red flex-grow-1">
+                    <i class="bi bi-check-lg"></i> Guardar
+                  </button>
+                  <button type="button" id="btnLimpiarProd" class="btn btn-outline-secondary btn-sm">
+                    Limpiar
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-8">
+            <div class="panel-dark">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                  <div class="mod-tag"><i class="bi bi-box-seam"></i> Inventario</div>
+                  <h2 class="panel-heading">Productos registrados</h2>
+                </div>
+                <input type="text" id="buscarProd" class="form-control" style="max-width:230px" placeholder="Buscar prenda o talla..." />
+              </div>
+
+              <div class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Producto</th>
+                      <th>Categoría</th>
+                      <th>Talla</th>
+                      <th>Precio</th>
+                      <th>Stock</th>
+                      <th class="text-end">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaProductos"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/validaciones.js"></script>
+  <script>
+    const API_PROD = '/api/productos';
+    const API_CAT = '/api/categorias';
+    let listaProductos = [];
+
+    async function cargarSelectCategorias() {
+      const sel = document.getElementById('prodCategoria');
+      try {
+        const res = await fetch(API_CAT);
+        const cats = await res.json();
+        sel.innerHTML = (Array.isArray(cats) ? cats : [])
+          .map(c => `<option value="${c.id}">${c.nombre}</option>`)
+          .join('');
+      } catch {
+        sel.innerHTML = '<option value="1">General</option>';
+      }
+    }
+
+    function renderProductos() {
+      const tbody = document.getElementById('tablaProductos');
+      const q = document.getElementById('buscarProd').value.trim().toLowerCase();
+      const filtrados = listaProductos.filter(p =>
+        String(p.nombre || '').toLowerCase().includes(q) ||
+        String(p.talla || '').toLowerCase().includes(q) ||
+        String(p.categoria || p.categoria_id || '').toLowerCase().includes(q)
+      );
+
+      if (!filtrados.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-secondary py-3">Sin productos que coincidan</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(p => {
+        const bajo = Number(p.stock) <= 10;
+        const badgeStock = bajo
+          ? `<span class="badge bg-danger bg-opacity-25 border border-danger text-danger">${p.stock} und. · Bajo</span>`
+          : `<span class="badge bg-dark border border-secondary text-light">${p.stock} und.</span>`;
+        return `
+          <tr>
+            <td>${p.id}</td>
+            <td><strong>${p.nombre}</strong></td>
+            <td>${p.categoria || p.categoria_id}</td>
+            <td>${p.talla}</td>
+            <td>S/ ${Number(p.precio).toFixed(2)}</td>
+            <td>${badgeStock}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-light me-1" onclick='editarProducto(${JSON.stringify(p)})'>
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" onclick="eliminarProducto(${p.id})">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function cargarProductos() {
+      try {
+        const res = await fetch(API_PROD);
+        const data = await res.json();
+        listaProductos = Array.isArray(data) ? data : [];
+        renderProductos();
+      } catch {
+        document.getElementById('tablaProductos').innerHTML =
+          '<tr><td colspan="7" class="text-center text-secondary py-3">Conecta MySQL y Sails para ver datos en vivo</td></tr>';
+      }
+    }
+
+    function editarProducto(p) {
+      document.getElementById('prodId').value = p.id;
+      document.getElementById('prodCategoria').value = p.categoria_id;
+      document.getElementById('prodNombre').value = p.nombre;
+      document.getElementById('prodTalla').value = p.talla;
+      document.getElementById('prodPrecio').value = p.precio;
+      document.getElementById('prodStock').value = p.stock;
+      document.getElementById('tituloProd').textContent = `Editar producto #${p.id}`;
+    }
+
+    function limpiarProd() {
+      document.getElementById('prodId').value = '';
+      document.getElementById('formProducto').reset();
+      document.getElementById('tituloProd').textContent = 'Nuevo producto';
+    }
+
+    document.getElementById('buscarProd').addEventListener('input', renderProductos);
+    document.getElementById('btnLimpiarProd').addEventListener('click', limpiarProd);
+
+    document.getElementById('formProducto').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('prodId').value;
+      const payload = {
+        categoria_id: Number(document.getElementById('prodCategoria').value),
+        nombre: document.getElementById('prodNombre').value.trim(),
+        talla: document.getElementById('prodTalla').value,
+        precio: Number(document.getElementById('prodPrecio').value),
+        stock: Number(document.getElementById('prodStock').value)
+      };
+
+      if (!esTextoValido(payload.nombre) || !esNumeroPositivo(payload.precio) || !esNumeroPositivo(payload.stock, true)) {
+        return mostrarAlerta('alertaProd', 'Revisa el nombre, precio (> 0) y stock (>= 0).', 'error');
+      }
+
+      const url = id ? `${API_PROD}/${id}` : API_PROD;
+      const method = id ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (!res.ok) return mostrarAlerta('alertaProd', data.error || 'Error al guardar.', 'error');
+      mostrarAlerta('alertaProd', data.mensaje || 'Producto guardado.');
+      limpiarProd();
+      cargarProductos();
+    });
+
+    async function eliminarProducto(id) {
+      if (!confirm('¿Eliminar este producto?')) return;
+      const res = await fetch(`${API_PROD}/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) return mostrarAlerta('alertaProd', data.error || 'No se pudo eliminar.', 'error');
+      mostrarAlerta('alertaProd', data.mensaje || 'Eliminado.');
+      cargarProductos();
+    }
+
+    cargarSelectCategorias();
+    cargarProductos();
+  </script>
+</body>
+</html>

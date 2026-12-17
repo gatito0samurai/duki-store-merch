@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Categorías · DUKI Ameri World Tour</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="duki-sidebar">
+      <div>
+        <a href="index.html" class="duki-brand">
+          <div class="duki-brand-name">DUKI</div>
+          <span class="duki-brand-sub">Ameri World Tour</span>
+        </a>
+        <div class="sidebar-label">Navegación</div>
+        <nav class="duki-nav-col">
+          <a href="index.html"><i class="bi bi-house-door"></i> Inicio</a>
+          <a href="categorias.html" class="active"><i class="bi bi-tags"></i> Categorías</a>
+          <a href="productos.html"><i class="bi bi-bag-check"></i> Productos</a>
+          <a href="clientes.html"><i class="bi bi-people"></i> Clientes</a>
+          <a href="pedidos.html"><i class="bi bi-receipt"></i> Pedidos</a>
+          <a href="dashboard.html"><i class="bi bi-bar-chart-line"></i> Dashboard</a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div><i class="bi bi-hdd-network"></i> Sails.js · Express.js · MySQL</div>
+        <div><i class="bi bi-activity"></i> Módulo Categorías</div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <div class="duki-ticker">
+        <div class="duki-ticker-track">
+          <span>Ameri World Tour · Gestión de Categorías</span>
+          <span>T-Shirts · Sudaderas · Accesorios · Vinilos</span>
+          <span>Ameri World Tour · Gestión de Categorías</span>
+          <span>T-Shirts · Sudaderas · Accesorios · Vinilos</span>
+        </div>
+      </div>
+
+      <main class="container-fluid p-4">
+        <div class="row g-4">
+          <div class="col-12 col-lg-4">
+            <div class="panel-dark">
+              <div class="mod-tag"><i class="bi bi-tag"></i> Formulario</div>
+              <h1 class="panel-heading mb-3" id="tituloForm">Nueva categoría</h1>
+              <div id="alertaCat" class="mb-3"></div>
+
+              <form id="formCategoria">
+                <input type="hidden" id="catId" />
+                <div class="mb-3">
+                  <label class="form-label small text-secondary">Nombre</label>
+                  <input type="text" id="catNombre" class="form-control" placeholder="Ej. SUDADERAS" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small text-secondary">Descripción</label>
+                  <input type="text" id="catDescripcion" class="form-control" placeholder="Ej. Hoodies edición Ameri" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small text-secondary">Estado</label>
+                  <select id="catEstado" class="form-select">
+                    <option value="ACTIVO">ACTIVO</option>
+                    <option value="INACTIVO">INACTIVO</option>
+                  </select>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-red flex-grow-1">
+                    <i class="bi bi-check-lg"></i> Guardar
+                  </button>
+                  <button type="button" id="btnCancelar" class="btn btn-outline-secondary btn-sm">
+                    Limpiar
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-8">
+            <div class="panel-dark">
+              <div class="mod-tag"><i class="bi bi-list-ul"></i> Catálogo</div>
+              <h2 class="panel-heading mb-3">Categorías registradas</h2>
+              <div class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Nombre</th>
+                      <th>Descripción</th>
+                      <th>Estado</th>
+                      <th class="text-end">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaCategorias"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/validaciones.js"></script>
+  <script>
+    const API_CAT = '/api/categorias';
+
+    async function cargarCategorias() {
+      const tbody = document.getElementById('tablaCategorias');
+      try {
+        const res = await fetch(API_CAT);
+        const data = await res.json();
+        const lista = Array.isArray(data) ? data : [];
+        if (!lista.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-secondary py-3">Sin categorías registradas</td></tr>';
+          return;
+        }
+        tbody.innerHTML = lista.map(c => `
+          <tr>
+            <td>${c.id}</td>
+            <td><strong>${c.nombre}</strong></td>
+            <td>${c.descripcion}</td>
+            <td><span class="badge bg-dark border border-danger text-light">${c.estado || 'ACTIVO'}</span></td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-light me-1" onclick='editarCategoria(${JSON.stringify(c)})'>
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" onclick="eliminarCategoria(${c.id})">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-secondary py-3">Conecta MySQL y Sails para ver datos en vivo</td></tr>';
+      }
+    }
+
+    function editarCategoria(c) {
+      document.getElementById('catId').value = c.id;
+      document.getElementById('catNombre').value = c.nombre;
+      document.getElementById('catDescripcion').value = c.descripcion;
+      document.getElementById('catEstado').value = c.estado || 'ACTIVO';
+      document.getElementById('tituloForm').textContent = `Editar categoría #${c.id}`;
+    }
+
+    function limpiarForm() {
+      document.getElementById('catId').value = '';
+      document.getElementById('formCategoria').reset();
+      document.getElementById('tituloForm').textContent = 'Nueva categoría';
+    }
+
+    document.getElementById('btnCancelar').addEventListener('click', limpiarForm);
+
+    document.getElementById('formCategoria').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('catId').value;
+      const payload = {
+        nombre: document.getElementById('catNombre').value.trim(),
+        descripcion: document.getElementById('catDescripcion').value.trim(),
+        estado: document.getElementById('catEstado').value
+      };
+
+      if (!esTextoValido(payload.nombre) || !esTextoValido(payload.descripcion)) {
+        return mostrarAlerta('alertaCat', 'Completa nombre y descripción (mínimo 2 caracteres).', 'error');
+      }
+
+      const url = id ? `${API_CAT}/${id}` : API_CAT;
+      const method = id ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (!res.ok) return mostrarAlerta('alertaCat', data.error || 'No se pudo guardar.', 'error');
+      mostrarAlerta('alertaCat', data.mensaje || 'Guardado correctamente.');
+      limpiarForm();
+      cargarCategorias();
+    });
+
+    async function eliminarCategoria(id) {
+      if (!confirm('¿Eliminar esta categoría?')) return;
+      const res = await fetch(`${API_CAT}/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) return mostrarAlerta('alertaCat', data.error || 'No se pudo eliminar.', 'error');
+      mostrarAlerta('alertaCat', data.mensaje || 'Eliminada.');
+      cargarCategorias();
+    }
+
+    cargarCategorias();
+  </script>
+</body>
+</html>
