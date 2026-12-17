@@ -7,10 +7,11 @@ app.use(cors());
 app.use(express.json());
 
 const pool = mysql.createPool({
-  host: 'localhost',
-  user: 'root',
-  password: '',
-  database: 'duki_store'
+  host: process.env.MYSQLHOST || 'localhost',
+  port: Number(process.env.MYSQLPORT) || 3306,
+  user: process.env.MYSQLUSER || 'root',
+  password: process.env.MYSQLPASSWORD || '',
+  database: process.env.MYSQLDATABASE || 'duki_store'
 });
 
 app.get('/express/dashboard', async (req, res) => {
@@ -23,4 +24,5 @@ app.get('/express/dashboard', async (req, res) => {
   }
 });
 
-app.listen(3001, () => console.log('Express complementario activo en http://localhost:3001'));
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => console.log(`Express complementario activo en el puerto ${PORT}`));
